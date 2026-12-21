@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shinkanzen Master N2 Dokkai - [対比] Luyện tập 1–3</title>
+  <style>
+    :root {
+      --pink-dark: #c95679;
+      --pink-mid: #e28da7;
+      --pink-soft: #fff0f4;
+      --pink-border: #f3cdd9;
+      --text-main: #2f2327;
+      --text-sub: #7a5f68;
+      --ok-bg: #e8f8ee;
+      --ok-border: #2f9e5b;
+      --ok-text: #1c5c36;
+      --err-bg: #fdeaea;
+      --err-border: #d94848;
+      --err-text: #7d2323;
+      --reading-size: 19px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      min-height: 100vh;
+      color: var(--text-main);
+      padding: 20px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 228, 236, 0.95) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(248, 187, 208, 0.85) 0%, transparent 45%),
+        linear-gradient(135deg, #fde2e9 0%, #f8d4e0 50%, #f5e1ea 100%);
+      overflow-x: hidden;
+    }
+
+    .petal {
+      position: fixed;
+      top: -30px;
+      background: linear-gradient(135deg, #ffc2d4 0%, #ff9ebb 100%);
+      border-radius: 150% 0 150% 0;
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 0;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 0.75; }
+      100% { transform: translateY(105vh) rotate(360deg) translateX(55px); opacity: 0.15; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 26px;
+      padding: 26px 30px 30px;
+      box-shadow: 0 20px 50px rgba(201, 86, 121, 0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid #f4d5df;
+      margin-bottom: 18px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      border: 1.5px solid var(--pink-border);
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .tool-btn:hover { background: #ffe2ea; }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--pink-dark);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(201, 86, 121, 0.28);
+    }
+    .tab-btn:hover:not(.active) { background: #ffe2ea; }
+
+    .passage-card {
+      background: #fff9fb;
+      border: 1.5px solid var(--pink-border);
+      border-left: 6px solid var(--pink-dark);
+      border-radius: 18px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+
+    .passage-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--pink-dark);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .source-text {
+      font-size: 13px;
+      color: var(--text-sub);
+      font-style: italic;
+    }
+
+    .paragraph-block {
+      margin-bottom: 14px;
+    }
+    .paragraph-block:last-child { margin-bottom: 0; }
+
+    .jp-text {
+      font-size: var(--reading-size);
+      line-height: 1.95;
+      color: #24191c;
+      text-indent: 1em;
+    }
+
+    .vi-trans {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 14px;
+      background: #fff0f4;
+      border-radius: 10px;
+      font-size: calc(var(--reading-size) - 3px);
+      line-height: 1.6;
+      color: #5d3e48;
+      border-left: 3px solid var(--pink-mid);
+    }
+    .vi-trans.show { display: block; animation: fadeIn 0.25s ease; }
+
+    .question-card {
+      background: #fff;
+      border: 1.5px solid #f0d7e0;
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+
+    .q-title {
+      font-size: calc(var(--reading-size) - 1px);
+      font-weight: 800;
+      color: var(--pink-dark);
+      margin-bottom: 4px;
+    }
+
+    .q-vi {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+      display: none;
+    }
+    .q-vi.show { display: block; }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #ebd0da;
+      background: #fff;
+      font-size: calc(var(--reading-size) - 2px);
+      line-height: 1.55;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .opt-num {
+      font-weight: 800;
+      color: var(--pink-dark);
+      min-width: 24px;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--pink-dark);
+      background: #fff6f9;
+      transform: translateY(-1px);
+    }
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      font-weight: 700;
+    }
+    .opt-btn.correct .opt-num { color: var(--ok-text); }
+    .opt-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+    .opt-btn.wrong .opt-num { color: var(--err-text); }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      min-width: 170px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      border: 1.5px solid var(--pink-border);
+      transition: all 0.18s;
+    }
+    .toggle-btn.active {
+      background: var(--pink-dark);
+      color: #fff;
+      border-color: var(--pink-dark);
+    }
+    .toggle-btn:hover:not(.active) { background: #ffe2ea; }
+
+    .panel {
+      display: none;
+      background: #fff9fb;
+      border: 1.5px dashed #e5b3c4;
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .panel.show { display: block; animation: fadeIn 0.25s ease; }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      margin-bottom: 10px;
+    }
+
+    .exp-item { margin-bottom: 8px; }
+    .exp-wrong-list { padding-left: 18px; color: #5b434b; }
+    .exp-wrong-list li { margin-bottom: 4px; }
+
+    table.vocab-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+    }
+    table.vocab-table th, table.vocab-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #f2d5df;
+      text-align: left;
+    }
+    table.vocab-table th {
+      background: #ffe9f0;
+      color: var(--pink-dark);
+      font-weight: 800;
+    }
+    .hv-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pink-dark);
+      background: #fff0f4;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      gap: 10px;
+    }
+    .nav-step-btn {
+      border: none;
+      background: var(--pink-dark);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-step-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .nav-step-btn:hover:not(:disabled) { background: #b44668; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-header">
+      <div>
+        <div class="brand-title">🌸 Shinkanzen Master N2 Dokkai — [対比] Đối chiếu</div>
+        <div class="brand-sub">Phần 1.1: Hiểu cấu trúc bài văn • Luyện tập 1–3</div>
+      </div>
+      <div class="toolbar">
+        <button class="tool-btn" onclick="changeFont(-1)" title="Giảm cỡ chữ">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)" title="Tăng cỡ chữ">A+</button>
+        <button class="tool-btn" onclick="resetCurrent()">Làm lại ↻</button>
+      </div>
+    </div>
+
+    <div class="nav-tabs" id="navTabs"></div>
+
+    <div id="lessonContent"></div>
+
+    <div class="footer-nav">
+      <button class="nav-step-btn" id="prevBtn" onclick="goStep(-1)">← Bài trước</button>
+      <button class="nav-step-btn" id="nextBtn" onclick="goStep(1)">Bài tiếp theo →</button>
+    </div>
+  </div>
+
+  <script>
+    const data = [
+  {
+    "id": 1,
+    "title": "練習1 (Luyện tập 1)",
+    "source": "鴻上尚史『真実の言葉はいつも短い』光文社",
+    "paragraphs": [
+      {
+        "jp": "この前、教師の人と話していて、子供がTVゲームばかりして、友達同士遊ばないから困っているとぼやいていました。",
+        "vi": "Hôm trước, tôi có nói chuyện với một giáo viên, họ than thở rằng rất đau đầu vì lũ trẻ cứ suốt ngày chơi game mà không chịu chơi đùa cùng bạn bè."
+      },
+      {
+        "jp": "TVゲームに対するもっとも一般的な批判です。僕はいつも、この批判を聞くと、それは正しいのだけれど、だけど、先生、あなた方だって、カラオケで盛り上がるでしょう、つまり、ゆっくり酒でも飲みはじめたら、誰のどんな批判が飛び出すか分からないから、その空間を避けるでしょう、もちろん、僕もそうですよ、スタッフや役者同士が酔っぱらって何を言いだすか分からない時は、カラオケに走るのがもっとも安全な方法ですから、と心の中で思ってしまうのです。",
+        "vi": "Đó là lời chỉ trích phổ biến nhất đối với game. Tôi luôn nghĩ thầm trong bụng mỗi khi nghe lời chỉ trích này rằng: điều đó đúng đấy, nhưng mà thưa thầy/cô, chính các vị cũng quậy tưng bừng ở quán karaoke đấy thôi; tức là, hễ bắt đầu ngồi uống rượu từ tốn thì chẳng biết ai sẽ buông lời chỉ trích gì nên các vị né tránh không gian đó phải không? Tất nhiên tôi cũng thế thôi, những lúc nhân viên và diễn viên say xỉn không biết sẽ nói ra chuyện gì thì chạy đi hát karaoke là phương pháp an toàn nhất mà."
+      },
+      {
+        "jp": "そして、子供は、そういう大人の生活の知恵を敏感に知っていて、友達の家に遊びに行って、何を話そうかと緊張する瞬間、ある者はTVゲームのスイッチを入れ、ある者は『スラムダンク』のコミックを手に取るのですよ、と思ってしまうのです。",
+        "vi": "Và tôi nghĩ rằng, lũ trẻ nhạy bén nhận ra cái 'mưu mẹo sống' đó của người lớn, nên vào khoảnh khắc đến nhà bạn chơi và thấy căng thẳng không biết nên nói gì, có đứa sẽ bật công tắc máy game lên, có đứa sẽ cầm cuốn truyện tranh 'Slam Dunk' lên."
+      }
+    ],
+    "question": "問い：この文章の内容として最も適切なものはどれか。",
+    "question_vi": "Câu hỏi: Điều nào sau đây phù hợp nhất với nội dung bài văn?",
+    "options": [
+      "子供がTVゲームをするのは、まだ子供たちだけでカラオケに行けないからだ。",
+      "子供がTVゲームをするのは緊張を避けるためで、大人がカラオケに行くのと同じだ。",
+      "子供がTVゲームをすることを批判するなら、大人もカラオケに行くべきではない。",
+      "子供がTVゲームをするのは、カラオケほど他人から批判されず、安全だからだ。"
+    ],
+    "correctIndex": 1,
+    "explanation": {
+      "contrast": "Đối chiếu hành vi: <strong>Trẻ con chơi TV game / đọc truyện</strong> ⇔ <strong>Người lớn đi hát karaoke</strong>.",
+      "point": "Người lớn đi hát karaoke khi uống rượu để <em>tránh không khí căng thẳng, không biết ai sẽ nói gì</em> (an toàn). Tương tự, trẻ con khi đến nhà bạn chơi và rơi vào khoảnh khắc căng thẳng không biết nói gì thì bật TV game hoặc đọc truyện.",
+      "why_correct": "<strong>Đáp án 2 đúng:</strong> Khớp hoàn toàn với phép đối chiếu: trẻ em chơi TV game để tránh sự căng thẳng, giống hệt người lớn đi hát karaoke.",
+      "why_wrong": [
+        "1: Sai vì bài không nói lý do là 'chưa tự đi karaoke được'.",
+        "3: Sai vì tác giả không kêu gọi người lớn bỏ karaoke.",
+        "4: Sai vì ý 'an toàn' là nói về việc tránh bị chỉ trích trong cuộc nhậu ở quán karaoke, không phải so sánh TV game ít bị chỉ trích hơn karaoke."
+      ]
+    },
+    "vocab": [
+      {
+        "word": "ぼやく",
+        "hira": "ぼやく",
+        "hv": "",
+        "meaning": "than thở, càu nhàu"
+      },
+      {
+        "word": "批判",
+        "hira": "ひはん",
+        "hv": "PHÊ PHÁN",
+        "meaning": "lời chỉ trích, phê phán"
+      },
+      {
+        "word": "盛り上がる",
+        "hira": "もりあがる",
+        "hv": "THỊNH",
+        "meaning": "sôi nổi, hào hứng"
+      },
+      {
+        "word": "避ける",
+        "hira": "さける",
+        "hv": "TỴ",
+        "meaning": "tránh né"
+      },
+      {
+        "word": "敏感に",
+        "hira": "びんかんに",
+        "hv": "MẪN CẢM",
+        "meaning": "nhạy bén, nhạy cảm"
+      },
+      {
+        "word": "緊張する",
+        "hira": "きんちょうする",
+        "hv": "KHẨN TRƯƠNG",
+        "meaning": "căng thẳng"
+      },
+      {
+        "word": "生活の知恵",
+        "hira": "せいかつのちえ",
+        "hv": "SINH HOẠT TRI TUỆ",
+        "meaning": "mẹo vặt/kinh nghiệm sống"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "練習2 (Luyện tập 2)",
+    "source": "佐保豊『日本のスポーツはあぶない』小学館",
+    "paragraphs": [
+      {
+        "jp": "現在、学校の部活動や地域の少年スポーツチーム、クラブには、参加の意志さえあれば誰でも参加できるようになっています。それでいて、万が一事故が起こった場合は、現場にいる指導者や、施設管理者だけに責任があるかのように思われています。",
+        "vi": "Hiện nay, ở các câu lạc bộ trong trường hay đội thể thao thiếu niên địa phương, chỉ cần có ý chí muốn tham gia là ai cũng có thể tham gia. Thế nhưng, trong trường hợp chẳng may xảy ra tai nạn, người ta lại cứ như thể chỉ có người hướng dẫn ở hiện trường hay người quản lý cơ sở vật chất là có trách nhiệm vậy."
+      },
+      {
+        "jp": "一般に、一つの部やクラブ、チームの部員数が30〜40人くらいになることは、それほど珍しいことではありません。しかし、それだけの大人数の安全や健康状態を完璧に観察し、適切な判断をたったひとり、もしくは数人の指導者でおこなうことは不可能に近いことです。",
+        "vi": "Nói chung, việc một câu lạc bộ hay một đội có số lượng thành viên khoảng 30–40 người không phải là chuyện hiếm. Tuy nhiên, việc một mình hoặc chỉ vài người hướng dẫn mà có thể quan sát hoàn hảo tình trạng sức khỏe, sự an toàn của chừng đó con người và đưa ra phán đoán thích hợp là điều gần như bất khả thi."
+      }
+    ],
+    "question": "問い：この文章で筆者が最も言いたいことは何か。",
+    "question_vi": "Câu hỏi: Điều tác giả muốn nói nhất trong bài văn này là gì?",
+    "options": [
+      "指導者は、指導中の事故にもっと責任を持つ必要がある。",
+      "部員は、指導者に自分の健康状態を報告する義務がある。",
+      "自分の意志で参加しているので、事故の責任は部員本人にある。",
+      "少人数の指導者や管理者で数十人の部員の安全を守ることはできない。"
+    ],
+    "correctIndex": 3,
+    "explanation": {
+      "contrast": "Đối chiếu số lượng và kỳ vọng: <strong>Đông đảo thành viên (30–40 người)</strong> ⇔ <strong>Ít người hướng dẫn (1 đến vài người)</strong>.",
+      "point": "Từ nối逆接 (đối lập) <strong>「しかし」</strong> đứng ngay trước câu chủ trương chính: một hoặc vài người hướng dẫn không thể quan sát hoàn hảo sự an toàn của 30–40 người.",
+      "why_correct": "<strong>Đáp án 4 đúng:</strong> Diễn đạt lại chính xác câu cuối bài: với số lượng ít người hướng dẫn/quản lý thì không thể bảo vệ an toàn cho hàng chục thành viên.",
+      "why_wrong": [
+        "1: Ngược ý tác giả (tác giả đang phản biện việc đổ hết trách nhiệm lên người hướng dẫn).",
+        "2: Không được nhắc đến trong bài.",
+        "3: Bài không quy kết trách nhiệm hoàn toàn cho bản thân thành viên."
+      ]
+    },
+    "vocab": [
+      {
+        "word": "部活動",
+        "hira": "ぶかつどう",
+        "hv": "BỘ HOẠT ĐỘNG",
+        "meaning": "hoạt động câu lạc bộ"
+      },
+      {
+        "word": "意志",
+        "hira": "いし",
+        "hv": "Ý CHÍ",
+        "meaning": "ý chí, mong muốn"
+      },
+      {
+        "word": "万が一",
+        "hira": "まんがいち",
+        "hv": "VẠN NHẤT",
+        "meaning": "lỡ như, chẳng may"
+      },
+      {
+        "word": "指導者",
+        "hira": "しどうしゃ",
+        "hv": "CHỈ ĐẠO GIẢ",
+        "meaning": "người hướng dẫn, huấn luyện viên"
+      },
+      {
+        "word": "施設管理者",
+        "hira": "しせつかんりしゃ",
+        "hv": "THIẾT THIẾT QUẢN LÝ GIẢ",
+        "meaning": "người quản lý cơ sở vật chất"
+      },
+      {
+        "word": "完璧に",
+        "hira": "かんぺきに",
+        "hv": "HOÀN BÍCH",
+        "meaning": "một cách hoàn hảo"
+      },
+      {
+        "word": "不可能に近い",
+        "hira": "ふかのうにちかい",
+        "hv": "BẤT KHẢ NĂNG",
+        "meaning": "gần như không thể"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "練習3 (Luyện tập 3)",
+    "source": "大勝文仁、山田由佳『自分スタイルのボランティアを見つける本』山と渓谷社",
+    "paragraphs": [
+      {
+        "jp": "人の嫌がる仕事を進んで引き受けたり、お年寄りやハンディキャップをもつ人を的確にお世話するボランティアの姿を見ていると、「すごい。自分にはできない」と感じてしまう人は多いかもしれません。",
+        "vi": "Khi nhìn dáng vẻ những tình nguyện viên chủ động nhận những công việc người khác ngại làm, hay chăm sóc chu đáo người già và người khuyết tật, có lẽ nhiều người sẽ cảm thấy: 'Giỏi thật đấy. Mình thì không làm được đâu'."
+      },
+      {
+        "jp": "でも、こうした行動や態度は活動をしていくなかで徐々に身についていくものです。ボランティアをしているのは特別、正義感が強いやさしい人ばかりというわけではありません。",
+        "vi": "Thế nhưng, những hành động và thái độ như thế sẽ dần dần hình thành trong quá trình tham gia hoạt động. Không phải những người làm tình nguyện toàn là những người đặc biệt hiền lành hay có tinh thần chính nghĩa mạnh mẽ đâu."
+      },
+      {
+        "jp": "ボランティアを始めた動機に「おもしろそうだから、興味があったから」と、好奇心や探求心をあげる人はたくさんいます。責任をもって活動できるなら、きっかけは何でもいいのです。むしろ、「よいことをする！」という気負いがない分、自然体でボランティアに関われる人も多いのです。",
+        "vi": "Rất nhiều người nêu động cơ bắt đầu làm tình nguyện là do sự tò mò hay ham học hỏi như 'vì thấy có vẻ thú vị, vì có hứng thú'. Chỉ cần có thể hoạt động một cách có trách nhiệm thì cơ duyên bắt đầu là gì cũng được. Thậm chí, nhờ không bị áp lực phải 'làm việc tốt!' mà rất nhiều người có thể gắn bó với hoạt động tình nguyện một cách tự nhiên nhất."
+      }
+    ],
+    "question": "問い：この文章で筆者が最も言いたいことは何か。",
+    "question_vi": "Câu hỏi: Điều tác giả muốn nói nhất trong bài văn này là gì?",
+    "options": [
+      "特別な人でなくても、責任感さえあれば、誰でもボランティア活動はできる。",
+      "お年寄りやハンディキャップをもつ人を的確に世話できる人は、ボランティア活動に向いている。",
+      "正義感や責任感はなくても、もっと気軽にボランティア活動に参加してほしい。",
+      "「よいことをする！」という気持ちが強くなければ、ボランティアはできない。"
+    ],
+    "correctIndex": 0,
+    "explanation": {
+      "contrast": "Đối chiếu quan niệm: <strong>Hình ảnh tình nguyện viên 'siêu nhân/đặc biệt'</strong> ⇔ <strong>Thực tế bình thường (cơ duyên nào cũng được miễn có trách nhiệm)</strong>.",
+      "point": "Từ nối <strong>「でも」</strong> và <strong>「むしろ」</strong> cho thấy: không cần phải là người đặc biệt có tinh thần chính nghĩa cao, chỉ cần <em>có tinh thần trách nhiệm (責任をもって活動できるなら)</em> là ai cũng làm được.",
+      "why_correct": "<strong>Đáp án 1 đúng:</strong> Phản ánh chính xác chủ trương: dù không phải người đặc biệt, chỉ cần có trách nhiệm thì ai cũng có thể làm tình nguyện.",
+      "why_wrong": [
+        "2: Bài nói kỹ năng đó sẽ 'dần có được trong quá trình làm', chứ không phải điều kiện có sẵn.",
+        "3: Sai vì bài nhấn mạnh 'cần có trách nhiệm' (責任をもって), chứ không nói 'không cần trách nhiệm'.",
+        "4: Ngược hoàn toàn với ý cuối bài ('không gồng mình làm việc tốt lại dễ tham gia tự nhiên hơn')."
+      ]
+    },
+    "vocab": [
+      {
+        "word": "進んで",
+        "hira": "すすんで",
+        "hv": "TIẾN",
+        "meaning": "chủ động, tình nguyện"
+      },
+      {
+        "word": "引き受ける",
+        "hira": "ひきうける",
+        "hv": "DẪN THỤ",
+        "meaning": "nhận lời, gánh vác"
+      },
+      {
+        "word": "的確に",
+        "hira": "てきかくに",
+        "hv": "ĐÍCH XÁC",
+        "meaning": "chính xác, chuẩn xác"
+      },
+      {
+        "word": "徐々に",
+        "hira": "じょじょに",
+        "hv": "TỪ TỪ",
+        "meaning": "dần dần, từ từ"
+      },
+      {
+        "word": "正義感",
+        "hira": "せいぎかん",
+        "hv": "CHÍNH NGHĨA CẢM",
+        "meaning": "tinh thần chính nghĩa"
+      },
+      {
+        "word": "動機",
+        "hira": "どうき",
+        "hv": "ĐỘNG CƠ",
+        "meaning": "động cơ"
+      },
+      {
+        "word": "好奇心",
+        "hira": "こうきしん",
+        "hv": "HẢO KỲ TÂM",
+        "meaning": "sự tò mò"
+      },
+      {
+        "word": "気負い",
+        "hira": "きおい",
+        "hv": "KHÍ PHỤ",
+        "meaning": "sự gồng mình, áp lực phải làm tốt"
+      },
+      {
+        "word": "自然体",
+        "hira": "しぜんたい",
+        "hv": "TỰ NHIÊN THỂ",
+        "meaning": "thái độ tự nhiên, thoải mái"
+      }
+    ]
+  }
+];
+    let currentIdx = 0;
+    let fontSize = 19;
+    let showTrans = false;
+    let showExp = false;
+    let showVocab = false;
+    let selectedMap = {};
+
+    function createPetals() {
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement('div');
+        p.className = 'petal';
+        const s = Math.random() * 10 + 8;
+        p.style.width = s + 'px';
+        p.style.height = (s * 0.72) + 'px';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.animationDuration = (Math.random() * 8 + 8) + 's';
+        p.style.animationDelay = (Math.random() * 8) + 's';
+        document.body.appendChild(p);
+      }
+    }
+
+    function changeFont(delta) {
+      fontSize = Math.max(15, Math.min(28, fontSize + delta));
+      document.documentElement.style.setProperty('--reading-size', fontSize + 'px');
+    }
+
+    function selectExercise(idx) {
+      currentIdx = idx;
+      showTrans = false;
+      showExp = false;
+      showVocab = false;
+      render();
+    }
+
+    function goStep(dir) {
+      const next = currentIdx + dir;
+      if (next >= 0 && next < data.length) {
+        selectExercise(next);
+      }
+    }
+
+    function resetCurrent() {
+      delete selectedMap[currentIdx];
+      showTrans = false;
+      showExp = false;
+      showVocab = false;
+      render();
+    }
+
+    function pickOption(optIdx) {
+      selectedMap[currentIdx] = optIdx;
+      render();
+    }
+
+    function togglePanel(type) {
+      if (type === 'trans') showTrans = !showTrans;
+      if (type === 'exp') showExp = !showExp;
+      if (type === 'vocab') showVocab = !showVocab;
+      render();
+    }
+
+    function renderTabs() {
+      const nav = document.getElementById('navTabs');
+      nav.innerHTML = data.map((item, idx) => `
+        <button class="tab-btn ${idx === currentIdx ? 'active' : ''}" onclick="selectExercise(${idx})">
+          ${item.title}
+        </button>
+      `).join('');
+    }
+
+    function render() {
+      renderTabs();
+      const item = data[currentIdx];
+      const chosen = selectedMap[currentIdx];
+      const answered = chosen !== undefined;
+
+      const paragraphsHtml = item.paragraphs.map(p => `
+        <div class="paragraph-block">
+          <div class="jp-text">${p.jp}</div>
+          <div class="vi-trans ${showTrans ? 'show' : ''}"><strong>Dịch:</strong> ${p.vi}</div>
+        </div>
+      `).join('');
+
+      const optionsHtml = item.options.map((opt, idx) => {
+        let cls = 'opt-btn';
+        if (answered) {
+          if (idx === item.correctIndex) cls += ' correct';
+          else if (idx === chosen) cls += ' wrong';
+        }
+        return `
+          <button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickOption(${idx})">
+            <span class="opt-num">${idx + 1}</span>
+            <span>${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      const wrongHtml = item.explanation.why_wrong.map(w => `<li>${w}</li>`).join('');
+      const vocabRows = item.vocab.map(v => `
+        <tr>
+          <td><strong>${v.word}</strong></td>
+          <td>${v.hira}</td>
+          <td>${v.hv ? `<span class="hv-tag">${v.hv}</span>` : '—'}</td>
+          <td>${v.meaning}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('lessonContent').innerHTML = `
+        <div class="passage-card">
+          <div class="passage-meta">
+            <span class="badge">[対比] Đối chiếu • ${item.title}</span>
+            <span class="source-text">Nguồn: ${item.source}</span>
+          </div>
+          ${paragraphsHtml}
+        </div>
+
+        <div class="question-card">
+          <div class="q-title">${item.question}</div>
+          <div class="q-vi ${showTrans ? 'show' : ''}">${item.question_vi}</div>
+          <div class="options-grid">
+            ${optionsHtml}
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="toggle-btn ${showTrans ? 'active' : ''}" onclick="togglePanel('trans')">
+            🇻🇳 ${showTrans ? 'Ẩn dịch tiếng Việt' : 'Hiện dịch tiếng Việt'}
+          </button>
+          <button class="toggle-btn ${showExp ? 'active' : ''}" onclick="togglePanel('exp')">
+            💡 ${showExp ? 'Ẩn giải thích đáp án' : 'Xem giải thích đáp án'}
+          </button>
+          <button class="toggle-btn ${showVocab ? 'active' : ''}" onclick="togglePanel('vocab')">
+            📚 ${showVocab ? 'Ẩn từ vựng mới' : 'Tra từ vựng mới'}
+          </button>
+        </div>
+
+        <div class="panel ${showExp ? 'show' : ''}">
+          <div class="panel-title">💡 Phân tích cấu trúc & Giải thích đáp án</div>
+          <div class="exp-item">• <strong>Điểm đối chiếu:</strong> ${item.explanation.contrast}</div>
+          <div class="exp-item">• <strong>Ý chính:</strong> ${item.explanation.point}</div>
+          <div class="exp-item" style="color: #1c5c36;">• ${item.explanation.why_correct}</div>
+          <div class="exp-item"><strong>Các phương án khác:</strong></div>
+          <ul class="exp-wrong-list">${wrongHtml}</ul>
+        </div>
+
+        <div class="panel ${showVocab ? 'show' : ''}">
+          <div class="panel-title">📚 Từ vựng mới cần lưu ý</div>
+          <table class="vocab-table">
+            <thead>
+              <tr>
+                <th>Từ vựng</th>
+                <th>Cách đọc</th>
+                <th>Hán Việt</th>
+                <th>Nghĩa tiếng Việt</th>
+              </tr>
+            </thead>
+            <tbody>${vocabRows}</tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById('prevBtn').disabled = currentIdx === 0;
+      document.getElementById('nextBtn').disabled = currentIdx === data.length - 1;
+    }
+
+    createPetals();
+    render();
+  </script>
+</body>
+</html>
